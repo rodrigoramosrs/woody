@@ -1,5 +1,7 @@
 # Woody
 
+**English** · [Português (Brasil)](README.pt-BR.md) · [NuGet publishing](docs/nuget-publishing.md)
+
 Playwright stealth browser for .NET — a standalone browser front end with advanced stealth mode, extracted from a penetration-testing agent. Woody hides automation fingerprints (navigator.webdriver, CDP/Playwright leaks, cdc_* vars), spoofs navigator/WebGL properties consistently, rotates coherent browser fingerprints per host, and offers humanized actions (Bézier mouse movement, char-by-char typing, stepped scrolling).
 
 Available as a **library** (`Woody`), a **standalone CLI** (`Woody.Cli`) and an **MCP server** (`Woody.Mcp`, stdio).
