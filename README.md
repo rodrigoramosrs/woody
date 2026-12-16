@@ -1,2 +1,88 @@
-# woody
-Playwright MCP WebBrowser with advanced Stealth Mode
+# Woody
+
+Playwright stealth browser for .NET — a standalone browser front end with advanced stealth mode, extracted from a penetration-testing agent. Woody hides automation fingerprints (navigator.webdriver, CDP/Playwright leaks, cdc_* vars), spoofs navigator/WebGL properties consistently, rotates coherent browser fingerprints per host, and offers humanized actions (Bézier mouse movement, char-by-char typing, stepped scrolling).
+
+Available as a **library** (`Woody`), a **standalone CLI** (`Woody.Cli`) and an **MCP server** (`Woody.Mcp`, stdio).
+
+## Structure
+
+| Project | Responsibility |
+|---|---|
+| `src/Woody` (library) | `Stealth/StealthScripts` (init script), `HumanizedActions`, `Configuration/BrowserStealthOptions`, `Fingerprint/FingerprintRotator`, `StealthBrowser` session core (launch/context/fetch/check/screenshot) |
+| `src/Woody.Cli` | Standalone command-line front end over the library (`fetch`, `check`, `screenshot`, `stealth-script`) |
+| `src/Woody.Mcp` | MCP stdio server exposing the same core as tools (`woody_fetch`, `woody_check`, `woody_screenshot`, `woody_stealth_script`) |
+| `src/Woody.Tests` | Unit tests (stealth script contents, options, fingerprint consistency) |
+
+## Library usage
+
+```csharp
+using Woody;
+using Woody.Configuration;
+
+// Standalone one-shot fetch with stealth defaults (headless):
+await using var browser = await StealthBrowser.LaunchAsync();
+var page = await browser.FetchAsync("https://example.com");
+Console.WriteLine(page.Title);
+
+// Automation-leak audit:
+var check = await browser.CheckAsync("https://example.com");
+Console.WriteLine(check.WebDriver); // false/absent when stealth is on
+
+// Advanced use: your own launch options bound from configuration.
+var options = BrowserStealthOptions.CreateDefault();
+options.Browser = "msedge";
+options.ExecutablePath = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; // real Edge: genuine UA/TLS coherence
+await using var session = await StealthBrowser.LaunchAsync(options);
+var p = await session.NewPageAsync("example.com");
+await p.GotoAsync("https://example.com");
+await p.ClickHumanizedAsync(p.GetByText("More information"));
+```
+
+When an explicit executable path (real Edge/Chrome) is set and no user agent is configured, Woody keeps the browser genuine UA so UA, TLS fingerprint and client hints stay coherent.
+
+Host applications can also consume only the building blocks: inject `StealthScripts.InitScript` via `AddInitScriptAsync`, use the `HumanizedActions` extensions, and/or drive `FingerprintRotator` per host.
+
+## CLI usage
+
+```bash
+dotnet run --project src/Woody.Cli -- fetch https://example.com
+dotnet run --project src/Woody.Cli -- check https://example.com --json
+dotnet run --project src/Woody.Cli -- screenshot https://example.com -o example.png --full-page
+dotnet run --project src/Woody.Cli -- stealth-script
+```
+
+Options: `--json`, `--headed`, `--no-stealth`, `--browser <chromium|chrome|msedge|firefox|webkit>`, `--executable-path <path>`, `--user-agent`, `--locale`, `--timezone`, `--proxy`, `--proxy-username`, `--proxy-password`, `--user-data-dir`, `--wait-ms`, `--timeout-ms`, `--full-page`, `-o/--output`. Run with `--help` for details. Playwright browsers are required (`pwsh bin/Debug/net10.0/playwright.ps1 install chromium`) or use a real Edge/Chrome via `--executable-path`.
+
+## MCP server usage
+
+Build and run the stdio server, then point any MCP client at it:
+
+```bash
+dotnet run --project src/Woody.Mcp
+```
+
+Tools: `woody_fetch` (URL → final URL/status/title/body text as JSON), `woody_check` (automation-leak signals as JSON), `woody_screenshot` (URL + output path → saved PNG), `woody_stealth_script` (the init script text).
+
+MCP client config example:
+
+```json
+{
+  "mcpServers": {
+    "woody": {
+      "command": "dotnet",
+      "args": ["run", "--project", "C:/path/to/woody/src/Woody.Mcp"]
+    }
+  }
+}
+```
+
+## Build & test
+
+```bash
+dotnet build Woody.slnx
+dotnet test Woody.slnx
+```
+
+## License
+
+MIT — see `LICENSE`.

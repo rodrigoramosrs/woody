@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore Woody.slnx
+      - name: Build
+        run: dotnet build Woody.slnx --no-restore -c Release
+      - name: Test
+        run: dotnet test src/Woody.Tests/Woody.Tests.csproj --no-restore -c Release

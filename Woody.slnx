@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Woody/Woody.csproj" />
+    <Project Path="src/Woody.Cli/Woody.Cli.csproj" />
+    <Project Path="src/Woody.Mcp/Woody.Mcp.csproj" />
+    <Project Path="src/Woody.Tests/Woody.Tests.csproj" />
+  </Folder>
+</Solution>
