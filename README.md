@@ -76,6 +76,16 @@ MCP client config example:
 }
 ```
 
+## NuGet
+
+Install the library package:
+
+```bash
+dotnet add package Woody
+```
+
+Requires a Playwright browser binary at runtime (pwsh playwright.ps1 install) or a real Edge/Chrome via ExecutablePath/--executable-path.
+
 ## Build & test
 
 ```bash
