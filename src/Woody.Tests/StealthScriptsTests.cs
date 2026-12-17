@@ -62,6 +62,17 @@ public class StealthScriptsTests
         Assert.True(options.Enabled);
         Assert.True(options.Headless);
         Assert.Contains("--disable-blink-features=AutomationControlled", options.ExtraChromiumArgs);
+        Assert.Contains("--window-size=1920,1080", options.ExtraChromiumArgs);
+    }
+
+    [Fact]
+    public void CreateDefault_Should_Enable_Humanized_Actions()
+    {
+        var options = BrowserStealthOptions.CreateDefault();
+        Assert.True(options.SimulateKeystrokes);
+        Assert.True(options.HumanizedScroll);
+        Assert.Equal(200, options.MinActionDelayMs);
+        Assert.Equal(1200, options.MaxActionDelayMs);
     }
 
     [Fact]

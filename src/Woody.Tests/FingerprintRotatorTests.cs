@@ -86,6 +86,39 @@ public class FingerprintRotatorTests
     }
 
     [Fact]
+    public async Task GetNextFingerprintAsync_ForMsEdge_ReturnsEdgeUserAgents()
+    {
+        var rotator = CreateRotator("msedge");
+        for (var i = 0; i < 10; i++)
+        {
+            var fp = await rotator.GetNextFingerprintAsync($"edge-host-{i}.example.com");
+            Assert.Contains("Edg/", fp.UserAgent);
+            Assert.Contains("Chrome", fp.UserAgent);
+            Assert.Contains("Windows NT", fp.UserAgent);
+        }
+    }
+
+    [Fact]
+    public void GetDefaultFingerprint_ForFirefox_ReturnsGeckoUserAgent()
+    {
+        var fp = CreateRotator("firefox").GetDefaultFingerprint("firefox");
+        Assert.Contains("Firefox", fp.UserAgent);
+        Assert.Contains("Gecko", fp.UserAgent);
+        Assert.DoesNotContain("Chrome", fp.UserAgent);
+        Assert.DoesNotContain("Edg", fp.UserAgent);
+    }
+
+    [Fact]
+    public void GetDefaultFingerprint_ForSafari_ReturnsAppleWebKitUserAgent()
+    {
+        var fp = CreateRotator("safari").GetDefaultFingerprint("safari");
+        Assert.Contains("Safari", fp.UserAgent);
+        Assert.Contains("AppleWebKit", fp.UserAgent);
+        Assert.DoesNotContain("Chrome", fp.UserAgent);
+        Assert.DoesNotContain("Edg", fp.UserAgent);
+    }
+
+    [Fact]
     public void ReportBlocked_ThenSuccess_UpdatesState()
     {
         var rotator = CreateRotator("chromium");
