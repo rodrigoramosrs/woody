@@ -126,10 +126,10 @@ CLI/MCP do Woody já configuram os dois. Os mesmos passos valem para
 
 ## Verificando releases
 
-Binários de release e a DLL da biblioteca são assinados com Authenticode (certificado público em `certs/woody-signing.cer`):
+Binários de release e a DLL da biblioteca são assinados com Authenticode (certificado público em `certs/woody-signing.pem`):
 
 ```
-osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.cer
+osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.pem
 ```
 
 ## Licença

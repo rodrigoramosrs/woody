@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 command -v clang >/dev/null 2>&1 || { apt-get update && apt-get install -y clang zlib1g-dev; }
-command -v osslsigncode >/dev/null 2>&1 || apt-get install -y osslsigncode
+command -v osslsigncode >/dev/null 2>&1 || { apt-get update && apt-get install -y osslsigncode; }
 VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' src/Woody/Woody.csproj)
 OUT="artifacts/v$VERSION"
 mkdir -p "$OUT/nuget"
@@ -35,6 +35,11 @@ sign_file "$OUT/win-x64/Woody.Cli.exe"
 sign_file "$OUT/win-x64/Woody.Mcp.exe"
 sign_file "$OUT/win-arm64/Woody.Cli.exe"
 sign_file "$OUT/win-arm64/Woody.Mcp.exe"
+for rid in win-x64 win-arm64; do
+  sign_file "$OUT/$rid/Woody.dll"
+  sign_file "$OUT/$rid/Woody.Cli.dll"
+  sign_file "$OUT/$rid/Woody.Mcp.dll"
+done
 echo "== Build + sign library, pack NuGet =="
 dotnet build src/Woody/Woody.csproj -c Release
 sign_file "src/Woody/bin/Release/net10.0/Woody.dll"

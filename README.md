@@ -125,10 +125,10 @@ already set both. The same publish steps apply to `src/Woody.Mcp`.
 
 ## Verifying releases
 
-Release binaries and the library DLL are Authenticode-signed (public certificate in `certs/woody-signing.cer`):
+Release binaries and the library DLL are Authenticode-signed (public certificate in `certs/woody-signing.pem`):
 
 ```
-osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.cer
+osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.pem
 ```
 
 ## License
