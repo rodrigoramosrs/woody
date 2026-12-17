@@ -15,7 +15,7 @@ namespace Woody.Fingerprint;
 /// page. Standalone version of the PentestAgent rotator: no host-app wiring,
 /// delays and rotation are plain constructor arguments.
 /// </summary>
-public class FingerprintRotator
+public partial class FingerprintRotator
 {
     private readonly ConcurrentDictionary<string, HostFingerprintState> _hostStates = new();
     private readonly BrowserStealthOptions _stealth;
@@ -170,9 +170,12 @@ public class FingerprintRotator
         };
     }
 
+    [GeneratedRegex(@"Chrome/(\d+)")]
+    private static partial Regex ChromeVersionRegex();
+
     private static string? ExtractChromeMajorVersion(string userAgent)
     {
-        var m = Regex.Match(userAgent, @"Chrome/(\d+)");
+        var m = ChromeVersionRegex().Match(userAgent);
         return m.Success ? m.Groups[1].Value : null;
     }
 

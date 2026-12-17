@@ -119,6 +119,23 @@ public class FingerprintRotatorTests
     }
 
     [Fact]
+    public async Task GetNextFingerprintAsync_SecChUaVersionMatchesUserAgent()
+    {
+        var rotator = CreateRotator("chromium");
+        for (var i = 0; i < 30; i++)
+        {
+            var fp = await rotator.GetNextFingerprintAsync($"version-host-{i}.example.com");
+            var marker = "Chrome/";
+            var start = fp.UserAgent.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+            var end = start;
+            while (end < fp.UserAgent.Length && char.IsDigit(fp.UserAgent[end])) end++;
+            var version = fp.UserAgent[start..end];
+            Assert.False(string.IsNullOrEmpty(version));
+            Assert.Contains($"v=\"{version}\"", fp.SecChUa);
+        }
+    }
+
+    [Fact]
     public void ReportBlocked_ThenSuccess_UpdatesState()
     {
         var rotator = CreateRotator("chromium");
