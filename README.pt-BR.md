@@ -1,5 +1,7 @@
 # Woody
 
+[![NuGet](https://img.shields.io/nuget/v/Woody)](https://www.nuget.org/packages/Woody) [![GitHub release](https://img.shields.io/github/v/release/rodrigoramosrs/woody)](https://github.com/rodrigoramosrs/woody/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/rodrigoramosrs/woody/ci.yml)](https://github.com/rodrigoramosrs/woody/actions/workflows/ci.yml) ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4) ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-informational) ![Signed](https://img.shields.io/badge/binaries-Authenticode%20signed-brightgreen)
+
 **Português (Brasil)** · [English](README.md)
 
 Browser Playwright com stealth para .NET - front end de browser standalone com modo stealth avançado, extraído de um agente de testes de penetração. O Woody esconde fingerprints de automação (navigator.webdriver, vazamentos de CDP/Playwright, variáveis cdc_*), falsifica propriedades de navigator/WebGL de forma consistente, rotaciona fingerprints de navegador coerentes por host e oferece ações humanizadas (movimento de mouse em Bézier, digitação caractere a caractere, scroll por etapas).
