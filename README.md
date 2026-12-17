@@ -138,3 +138,11 @@ See `docs/RELEASING.md` for how release artifacts are built and signed.
 ## License
 
 MIT — see `LICENSE`.
+
+## Support this project
+
+If Woody is useful to you, consider sponsoring its development:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/rodrigoramosrs)
+
+Your support helps keep the library, CLI and MCP server maintained and free for everyone.

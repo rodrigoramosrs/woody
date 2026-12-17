@@ -139,3 +139,11 @@ Veja `docs/RELEASING.md` para como os artefatos de release são gerados e assina
 ## Licença
 
 MIT - veja `LICENSE`.
+
+## Apoie este projeto
+
+Se o Woody é útil para você, considere patrocinar o desenvolvimento:
+
+[![Patrocinar](https://img.shields.io/badge/Patrocinar-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/rodrigoramosrs)
+
+Seu apoio ajuda a manter a biblioteca, a CLI e o servidor MCP em evolução e gratuitos para todo mundo.
