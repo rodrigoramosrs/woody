@@ -123,6 +123,14 @@ trimmed/AOT must also enable reflection-based JSON serialization
 reflection-based JSON internally (1.66); Woody's own CLI/MCP projects
 already set both. The same publish steps apply to `src/Woody.Mcp`.
 
+## Verifying releases
+
+Release binaries and the library DLL are Authenticode-signed (public certificate in `certs/woody-signing.cer`):
+
+```
+osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.cer
+```
+
 ## License
 
 MIT — see `LICENSE`.

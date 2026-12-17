@@ -1,0 +1,7 @@
+.git
+artifacts
+signing.pfx
+*.pfx
+*.password.txt
+**/bin
+**/obj

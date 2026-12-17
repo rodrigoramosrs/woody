@@ -18,8 +18,30 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Build library for signing
+        run: dotnet build src/Woody/Woody.csproj --configuration Release
+      - name: Decode signing certificate
+        id: signing-cert
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+        run: |
+          if [ -z "$CSC_LINK" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "No CSC_LINK secret configured; packaging unsigned."
+          else
+            printf %s "$CSC_LINK" | base64 -d > signing.pfx
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign library assembly
+        if: ${{ steps.signing-cert.outputs.enabled == 'true' }}
+        env:
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y osslsigncode
+          osslsigncode sign -pkcs12 signing.pfx -pass "$CSC_KEY_PASSWORD" -n "Woody" -h sha256 -in src/Woody/bin/Release/net10.0/Woody.dll -out src/Woody/bin/Release/net10.0/Woody.signed.dll
+          mv src/Woody/bin/Release/net10.0/Woody.signed.dll src/Woody/bin/Release/net10.0/Woody.dll
       - name: Pack NuGet
-        run: dotnet pack src/Woody/Woody.csproj --configuration Release -o nupkg
+        run: dotnet pack src/Woody/Woody.csproj --configuration Release --no-build -o nupkg
       - name: List packed files
         run: ls -la nupkg
       - name: NuGet login (OIDC temp API key)

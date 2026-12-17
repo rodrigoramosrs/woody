@@ -55,3 +55,7 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Release artifacts and signing material (never commit)
+artifacts/
+signing.pfx

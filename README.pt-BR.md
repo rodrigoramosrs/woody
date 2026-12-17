@@ -124,6 +124,14 @@ ainda usa serialização JSON por reflexão internamente (1.66); os projetos
 CLI/MCP do Woody já configuram os dois. Os mesmos passos valem para
 `src/Woody.Mcp`.
 
+## Verificando releases
+
+Binários de release e a DLL da biblioteca são assinados com Authenticode (certificado público em `certs/woody-signing.cer`):
+
+```
+osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.cer
+```
+
 ## Licença
 
 MIT - veja `LICENSE`.
