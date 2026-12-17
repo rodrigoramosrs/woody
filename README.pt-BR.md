@@ -132,6 +132,8 @@ Binários de release e a DLL da biblioteca são assinados com Authenticode (cert
 osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.pem
 ```
 
+Veja `docs/RELEASING.md` para como os artefatos de release são gerados e assinados.
+
 ## Licença
 
 MIT - veja `LICENSE`.

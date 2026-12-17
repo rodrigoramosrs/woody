@@ -131,6 +131,8 @@ Release binaries and the library DLL are Authenticode-signed (public certificate
 osslsigncode verify -in <Woody.Cli.exe> -CAfile certs/woody-signing.pem
 ```
 
+See `docs/RELEASING.md` for how release artifacts are built and signed.
+
 ## License
 
 MIT — see `LICENSE`.
