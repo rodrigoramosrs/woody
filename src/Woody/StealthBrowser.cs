@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -73,6 +74,7 @@ public sealed class StealthBrowser : IAsyncDisposable
     {
         var opts = options ?? BrowserStealthOptions.CreateDefault();
         var fpRotator = rotator ?? new FingerprintRotator(opts);
+        EnsureDriverSearchPath();
         var playwright = await Playwright.CreateAsync();
 
         var browserTypeName = (opts.Browser ?? "chromium").Trim().ToLowerInvariant();
@@ -149,6 +151,19 @@ public sealed class StealthBrowser : IAsyncDisposable
         }
 
         return new StealthBrowser(playwright, browser, context, opts, fpRotator);
+    }
+
+    // Playwright's driver discovery misresolves in single-file/trimmed publishes
+    // (Microsoft.Playwright.dll is embedded, so Assembly.Location/CodeBase are
+    // unavailable and its fallback derives the wrong directory). Point it at the
+    // app base directory when the complete .playwright driver folder sits there
+    // (the standard Playwright publish layout), via its supported env override.
+    private static void EnsureDriverSearchPath()
+    {
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PLAYWRIGHT_DRIVER_SEARCH_PATH"))) return;
+        var baseDir = AppContext.BaseDirectory;
+        if (!string.IsNullOrEmpty(baseDir) && File.Exists(Path.Combine(baseDir, ".playwright", "package", "cli.js")))
+            Environment.SetEnvironmentVariable("PLAYWRIGHT_DRIVER_SEARCH_PATH", baseDir);
     }
 
     private static void ApplyChannelOrExecutable(

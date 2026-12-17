@@ -95,6 +95,35 @@ dotnet build Woody.slnx
 dotnet test Woody.slnx
 ```
 
+## Publicação para qualquer plataforma (trimmed / NativeAOT)
+
+O Woody roda em Windows, Linux e macOS. Publique no sistema operacional
+destino (ou via CI por RID) — o NativeAOT não faz cross-compile entre SOs:
+
+```
+dotnet publish src/Woody.Cli -c Release -r win-x64 --self-contained -p:PublishTrimmed=true -p:PublishSingleFile=true -o out/win-x64
+dotnet publish src/Woody.Cli -c Release -r linux-x64 --self-contained -p:PublishTrimmed=true -p:PublishSingleFile=true -o out/linux-x64
+```
+
+No publish single-file, o binário node do driver do Playwright vai
+embutido no exe em vez de solto; por isso coloque a pasta `.playwright`
+completa de um publish multi-file normal do mesmo RID ao lado do exe:
+
+```
+dotnet publish src/Woody.Cli -c Release -r win-x64 --self-contained -o out/win-x64-multi
+# copie out/win-x64-multi/.playwright/* sobre out/win-x64/.playwright/
+```
+
+Em runtime o Woody aponta o Playwright para essa pasta via
+`PLAYWRIGHT_DRIVER_SEARCH_PATH` (apenas quando não definida e a pasta
+está presente) — nenhum ajuste manual de ambiente é necessário. Apps que
+usam o Woody com publish trimmed/AOT também precisam ativar a
+serialização JSON por reflexão (`JsonSerializerIsReflectionEnabledByDefault=true`)
+e enraizar `Microsoft.Playwright` no trimmer — o transporte do Playwright
+ainda usa serialização JSON por reflexão internamente (1.66); os projetos
+CLI/MCP do Woody já configuram os dois. Os mesmos passos valem para
+`src/Woody.Mcp`.
+
 ## Licença
 
 MIT - veja `LICENSE`.
