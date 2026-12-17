@@ -36,8 +36,6 @@ public class WoodyTools
         return options;
     }
 
-    private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
-
     [McpServerTool(Name = "woody_fetch"),
      Description("Navigate to a URL with a stealth browser and return final URL, status, title and body text (JSON).")]
     public async Task<string> FetchAsync(
@@ -49,7 +47,7 @@ public class WoodyTools
     {
         await using var browser = await StealthBrowser.LaunchAsync(CreateOptions(headless, null, null, null), ct: ct);
         var result = await browser.FetchAsync(url, waitMs, timeoutMs, ct);
-        return JsonSerializer.Serialize(result, JsonOpts);
+        return JsonSerializer.Serialize(result, WoodyJsonContext.Default.StealthFetchResult);
     }
 
     [McpServerTool(Name = "woody_check"),
@@ -65,7 +63,7 @@ public class WoodyTools
         _logger.LogInformation("woody_check {Url}", url);
         await using var session = await StealthBrowser.LaunchAsync(CreateOptions(headless, browser, executablePath, null), ct: ct);
         var result = await session.CheckAsync(url, timeoutMs, ct);
-        return JsonSerializer.Serialize(result, JsonOpts);
+        return JsonSerializer.Serialize(result, WoodyJsonContext.Default.AutomationCheckResult);
     }
 
     [McpServerTool(Name = "woody_screenshot"),

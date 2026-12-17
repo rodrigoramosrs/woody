@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Woody.Configuration;
@@ -14,23 +15,49 @@ namespace Woody.Tests;
 ///   WOODY_EDGE_PATH              real Edge/Chrome executable (else Playwright Chromium)
 ///   WOODY_REAL_EDGE_PROFILE_DIR  existing Edge profile dir for the profile test
 ///                                 (the browser must be closed while it runs)
-/// Run explicitly, e.g.:
-///   $env:WOODY_LIVE_BROWSER_TESTS=1; dotnet test --filter Category=LiveBrowser
+/// Set WOODY_LIVE_BROWSER_TESTS=1 in the environment, then run:
+///   dotnet test --filter Category=LiveBrowser
 /// </summary>
 [Trait("Category", "LiveBrowser")]
 public class StealthBrowserLiveTests
 {
-    private static void RequireLive()
-        => Skip.IfNot(
-            string.Equals(Environment.GetEnvironmentVariable("WOODY_LIVE_BROWSER_TESTS"), "1", StringComparison.Ordinal),
-            "Live browser tests disabled. Set WOODY_LIVE_BROWSER_TESTS=1 (requires network and a Playwright browser).");
-
     private static string? ResolveEdgePath()
     {
         var fromEnv = Environment.GetEnvironmentVariable("WOODY_EDGE_PATH");
         if (!string.IsNullOrWhiteSpace(fromEnv)) return fromEnv;
-        var known = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
-        return File.Exists(known) ? known : null;
+
+        var known = new List<string>();
+        if (OperatingSystem.IsWindows())
+        {
+            known.Add(@"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe");
+            known.Add(@"C:\Program Files\Microsoft\Edge\Application\msedge.exe");
+            known.Add(@"C:\Program Files\Google\Chrome\Application\chrome.exe");
+            known.Add(@"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe");
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            known.Add("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge");
+            known.Add("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+        }
+
+        foreach (var candidate in known)
+            if (File.Exists(candidate)) return candidate;
+
+        var names = OperatingSystem.IsWindows()
+            ? new[] { "msedge.exe", "chrome.exe" }
+            : new[] { "microsoft-edge", "microsoft-edge-stable", "msedge", "google-chrome", "chromium", "chromium-browser" };
+        var pathVar = Environment.GetEnvironmentVariable("PATH") ?? "";
+        foreach (var rawDir in pathVar.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var dir = rawDir.Trim().Trim('"');
+            foreach (var name in names)
+            {
+                var full = Path.Combine(dir, name);
+                if (File.Exists(full)) return full;
+            }
+        }
+
+        return null; // fall back to Playwright-managed Chromium
     }
 
     private static BrowserStealthOptions CreateLiveOptions(bool stealth = true)
@@ -42,10 +69,9 @@ public class StealthBrowserLiveTests
         return options;
     }
 
-    [SkippableFact(Timeout = 120_000)]
+    [LiveFact]
     public async Task Check_WithStealth_Should_Hide_Automation_Leaks()
     {
-        RequireLive();
         await using var browser = await StealthBrowser.LaunchAsync(CreateLiveOptions());
         var r = await browser.CheckAsync("https://example.com");
 
@@ -58,10 +84,9 @@ public class StealthBrowserLiveTests
         Assert.NotEmpty(r.Languages);
     }
 
-    [SkippableFact(Timeout = 120_000)]
+    [LiveFact]
     public async Task Check_WithoutStealth_Should_Leave_WebDriver_Visible()
     {
-        RequireLive();
         await using var browser = await StealthBrowser.LaunchAsync(CreateLiveOptions(stealth: false));
         var r = await browser.CheckAsync("https://example.com");
 
@@ -72,10 +97,9 @@ public class StealthBrowserLiveTests
             $"Plain launch should expose webdriver=false, got {r.WebDriver}.");
     }
 
-    [SkippableFact(Timeout = 120_000)]
+    [LiveFact]
     public async Task Fingerprint_Diagnostics_Should_Not_Expose_Automation_Artifacts()
     {
-        RequireLive();
         await using var browser = await StealthBrowser.LaunchAsync(CreateLiveOptions());
         var page = await browser.NewPageAsync("example.com");
         await page.GotoAsync("https://example.com");
@@ -107,10 +131,9 @@ public class StealthBrowserLiveTests
             $"WebGL vendor/renderer should be spoofed, got: {webgl}");
     }
 
-    [SkippableFact(Timeout = 180_000)]
+    [LiveFact(180_000)]
     public async Task Stealth_Comparison_On_Antibot_Demo_Site()
     {
-        RequireLive();
         await using var browser = await StealthBrowser.LaunchAsync(CreateLiveOptions());
 
         var fetch = await browser.FetchAsync("https://antibot.sannysoft.com/", waitMs: 2000);
@@ -123,10 +146,9 @@ public class StealthBrowserLiveTests
         Assert.Empty(check.CdcKeys);
     }
 
-    [SkippableFact(Timeout = 180_000)]
+    [LiveFact(180_000)]
     public async Task Cdp_Should_Not_Be_Detectable_In_Main_Or_Worker()
     {
-        RequireLive();
         await using var browser = await StealthBrowser.LaunchAsync(CreateLiveOptions());
         var page = await browser.NewPageAsync("example.com");
         await page.GotoAsync("https://example.com");
@@ -146,10 +168,9 @@ public class StealthBrowserLiveTests
         Assert.Equal("false", workerIsTrue);
     }
 
-    [SkippableFact(Timeout = 180_000)]
+    [LiveFact(180_000)]
     public async Task Persistent_Profile_Should_Survive_Relaunch()
     {
-        RequireLive();
         var dir = Path.Combine(Path.GetTempPath(), "woody-live-profile-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         try
@@ -178,18 +199,33 @@ public class StealthBrowserLiveTests
         }
     }
 
-    [SkippableFact(Timeout = 180_000)]
+    [LiveFact(180_000, requireEdgeProfileDir: true)]
     public async Task Real_Edge_Profile_Directory_Should_Load_Page_When_Configured()
     {
-        RequireLive();
-        var profileDir = Environment.GetEnvironmentVariable("WOODY_REAL_EDGE_PROFILE_DIR");
-        Skip.If(string.IsNullOrWhiteSpace(profileDir),
-            "Set WOODY_REAL_EDGE_PROFILE_DIR to an existing Edge profile directory (browser closed) to run this test.");
-
+        var profileDir = Environment.GetEnvironmentVariable("WOODY_REAL_EDGE_PROFILE_DIR")!;
         var options = CreateLiveOptions();
         options.UserDataDir = profileDir;
         await using var browser = await StealthBrowser.LaunchAsync(options);
         var fetch = await browser.FetchAsync("https://example.com", waitMs: 500);
         Assert.Equal("Example Domain", fetch.Title);
+    }
+}
+
+/// <summary>
+/// Fact skipped unless live browser tests are enabled via env
+/// (WOODY_LIVE_BROWSER_TESTS=1; optionally also requires
+/// WOODY_REAL_EDGE_PROFILE_DIR). Uses only FactAttribute.Skip, evaluated
+/// at discovery time — no extra discoverer/reflection machinery, so the
+/// test code stays trim/AOT-friendly apart from the xUnit host itself.
+/// </summary>
+internal sealed class LiveFactAttribute : FactAttribute
+{
+    public LiveFactAttribute(int timeoutMs = 120_000, bool requireEdgeProfileDir = false)
+    {
+        Timeout = timeoutMs;
+        if (!string.Equals(Environment.GetEnvironmentVariable("WOODY_LIVE_BROWSER_TESTS"), "1", StringComparison.Ordinal))
+            Skip = "Live browser tests disabled. Set WOODY_LIVE_BROWSER_TESTS=1 (requires network and a Playwright browser).";
+        else if (requireEdgeProfileDir && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("WOODY_REAL_EDGE_PROFILE_DIR")))
+            Skip = "Set WOODY_REAL_EDGE_PROFILE_DIR to an existing Edge profile directory (browser closed) to run this test.";
     }
 }

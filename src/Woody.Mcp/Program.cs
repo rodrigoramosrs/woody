@@ -15,7 +15,7 @@ builder.Logging.AddConsole(options =>
     options.LogToStandardErrorThreshold = LogLevel.Debug;
 });
 
-var version = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "1.0.0";
+var version = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "1.0.1";
 
 builder.Services
     .AddMcpServer(options =>

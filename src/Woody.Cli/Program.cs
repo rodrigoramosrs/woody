@@ -11,7 +11,7 @@ namespace Woody.Cli;
 
 public static class Program
 {
-    private const string Version = "1.0.0";
+    private const string Version = "1.0.1";
 
     public static async Task<int> Main(string[] args)
     {
@@ -68,7 +68,7 @@ public static class Program
         var result = await browser.FetchAsync(url, flags.WaitMs, flags.TimeoutMs);
         if (flags.Json)
         {
-            Console.WriteLine(JsonSerializer.Serialize(result, JsonOpts));
+            Console.WriteLine(JsonSerializer.Serialize(result, WoodyJsonContext.Default.StealthFetchResult));
         }
         else
         {
@@ -88,7 +88,7 @@ public static class Program
         var result = await browser.CheckAsync(url, flags.TimeoutMs);
         if (flags.Json)
         {
-            Console.WriteLine(JsonSerializer.Serialize(result, JsonOpts));
+            Console.WriteLine(JsonSerializer.Serialize(result, WoodyJsonContext.Default.AutomationCheckResult));
         }
         else
         {
@@ -119,7 +119,6 @@ public static class Program
 
     private sealed record Flags(bool Json, bool FullPage, int WaitMs, int TimeoutMs);
 
-    private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
     private static (string Url, BrowserStealthOptions Options, Flags Flags) ParseCommon(List<string> args)
     {
