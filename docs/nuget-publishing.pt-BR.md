@@ -66,6 +66,6 @@ Defina a variável de ambiente `GITHUB_PAT` localmente; nunca commite o token.
 
 ## Novos releases
 
-Aumente o `<Version>` em `src/Woody/Woody.csproj` e faça push para a `main`. O `--skip-duplicate` torna re-runs da mesma versão seguros (sem erro, sem sobrescrever).
+Aumente o `<Version>` em `src/Woody/Woody.csproj`, `src/Woody.Cli/Woody.Cli.csproj` e `src/Woody.Mcp/Woody.Mcp.csproj`, depois faça push para a `main`. O `--skip-duplicate` torna re-publicações do pacote seguras. Após os dois feeds acceptarem o pacote, o mesmo workflow gera os artefatos das plataformas e cria ou atualiza a GitHub Release. Se a release já existir, o build é pulado; use o disparo manual com `force_release=true` para reconstruir os assets.
 
 Referência: https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing

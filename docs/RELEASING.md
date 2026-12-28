@@ -3,6 +3,15 @@
 Release-engineering details intentionally kept out of `README.md` (which is
 packed into the NuGet package and shown on nuget.org).
 
+## Automated publishing and releases
+
+`.github/workflows/publish-nuget.yml` is the single publishing entry point. After
+NuGet.org and GitHub Packages accept the package, it builds all platform artifacts
+and creates or updates `v<Version>` through `softprops/action-gh-release@v2`. It skips
+the release build when that release already exists. Manual runs can set
+`force_release=true` to rebuild and overwrite assets. Existing tags are never moved;
+a version must be bumped in all three projects before publishing again.
+
 ## Release builds (Docker + signing)
 
 All platform artifacts are built by `scripts/build-release.sh` inside the

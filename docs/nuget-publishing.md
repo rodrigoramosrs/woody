@@ -66,6 +66,6 @@ Set the `GITHUB_PAT` environment variable locally; never commit the token itself
 
 ## New releases
 
-Bump `<Version>` in `src/Woody/Woody.csproj` and push to `main`. `--skip-duplicate` makes re-runs of the same version safe (no error, no overwrite).
+Bump `<Version>` in `src/Woody/Woody.csproj`, `src/Woody.Cli/Woody.Cli.csproj` and `src/Woody.Mcp/Woody.Mcp.csproj`, then push to `main`. `--skip-duplicate` makes package re-runs safe. After both package feeds succeed, the same workflow builds the platform artifacts and creates or updates the GitHub release. If that release already exists, its build is skipped; use manual dispatch with `force_release=true` to rebuild its assets.
 
 Reference: https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing
